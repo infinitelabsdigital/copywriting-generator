@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cold Email Generator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 380px;
+      min-width: 380px;
+      background: #161822;
+      border-right: 1px solid #1e2035;
+      padding: 28px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .sidebar h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .sidebar .subtitle {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      background: #0f1117;
+      border: 1px solid #1e2035;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      outline: none;
+      border-color: #6366f1;
+    }
+
+    .field textarea { resize: vertical; min-height: 60px; }
+
+    .field select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+    }
+
+    /* ── Pill buttons ── */
+    .pill-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill {
+      flex: 1;
+      padding: 8px 4px;
+      background: #0f1117;
+      border: 1px solid #1e2035;
+      border-radius: 8px;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .pill:hover { border-color: #6366f1; color: #c7d2fe; }
+
+    .pill.active {
+      background: #6366f1;
+      border-color: #6366f1;
+      color: #fff;
+    }
+
+    /* ── Generate button ── */
+    .generate-btn {
+      width: 100%;
+      padding: 12px;
+      background: #6366f1;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 4px;
+    }
+
+    .generate-btn:hover { background: #4f46e5; }
+
+    .generate-btn:disabled {
+      background: #313460;
+      cursor: not-allowed;
+      color: #6366f1;
+    }
+
+    /* ── Main content ── */
+    .main {
+      flex: 1;
+      padding: 32px 40px;
+      overflow-y: auto;
+    }
+
+    .main h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 24px;
+    }
+
+    .placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 60vh;
+      color: #334155;
+      font-size: 15px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .placeholder svg {
+      width: 48px;
+      height: 48px;
+      opacity: 0.3;
+    }
+
+    /* ── Email cards ── */
+    .email-group {
+      margin-bottom: 36px;
+    }
+
+    .email-group h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #6366f1;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e2035;
+    }
+
+    .variants {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: #161822;
+      border: 1px solid #1e2035;
+      border-radius: 12px;
+      padding: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover { border-color: #2d3058; }
+
+    .card .variant-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+
+    .card .variant-badge.a { background: #1e1b4b; color: #818cf8; }
+    .card .variant-badge.b { background: #1a2e05; color: #86efac; }
+
+    .card .subject {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .card .body {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+    }
+
+    .card .ps {
+      font-size: 13px;
+      color: #a78bfa;
+      font-style: italic;
+      border-top: 1px solid #1e2035;
+      padding-top: 10px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .copy-btn {
+      padding: 6px 14px;
+      background: transparent;
+      border: 1px solid #1e2035;
+      border-radius: 6px;
+      color: #94a3b8;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      border-color: #6366f1;
+      color: #c7d2fe;
+    }
+
+    /* ── Loading ── */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 60vh;
+      gap: 16px;
+      color: #64748b;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid #1e2035;
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg {
+      background: #2d1215;
+      border: 1px solid #5c1d24;
+      border-radius: 8px;
+      padding: 14px 18px;
+      color: #fca5a5;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .app { flex-direction: column; }
+      .sidebar { width: 100%; min-width: unset; }
+      .variants { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <h1>Cold Email Generator</h1>
+        <p class="subtitle">Eric Noki's Framework &middot; A/B Variants</p>
+      </div>
+
+      <div class="field">
+        <label>Offer</label>
+        <textarea id="offer" placeholder="What you're selling or proposing..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Target Job Titles</label>
+        <input id="targetJobTitles" placeholder="e.g. VP of Sales, CRO, Head of Growth" />
+      </div>
+
+      <div class="field">
+        <label>Industry</label>
+        <input id="industry" placeholder="e.g. B2B SaaS, Fintech, Healthcare" />
+      </div>
+
+      <div class="field">
+        <label>TAM Size</label>
+        <div class="pill-group">
+          <button class="pill active" data-value="1M+">1M+</button>
+          <button class="pill" data-value="50K-1M">50K–1M</button>
+          <button class="pill" data-value="<50K">&lt;50K</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Primary Value Prop Angle</label>
+        <select id="primaryAngle">
+          <option value="ROI / Revenue Growth">ROI / Revenue Growth</option>
+          <option value="Cost Reduction">Cost Reduction</option>
+          <option value="Time Savings / Efficiency">Time Savings / Efficiency</option>
+          <option value="Risk Mitigation">Risk Mitigation</option>
+          <option value="Competitive Advantage">Competitive Advantage</option>
+          <option value="Scalability">Scalability</option>
+          <option value="Customer Retention">Customer Retention</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Flipped Value Prop Angle</label>
+        <select id="flippedAngle">
+          <option value="Cost Reduction">Cost Reduction</option>
+          <option value="ROI / Revenue Growth">ROI / Revenue Growth</option>
+          <option value="Time Savings / Efficiency">Time Savings / Efficiency</option>
+          <option value="Risk Mitigation">Risk Mitigation</option>
+          <option value="Competitive Advantage">Competitive Advantage</option>
+          <option value="Scalability">Scalability</option>
+          <option value="Customer Retention">Customer Retention</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Case Study / Social Proof</label>
+        <textarea id="caseStudy" placeholder="e.g. Helped Acme Corp increase pipeline 3x in 90 days"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Email 3 Strategy</label>
+        <select id="email3Strategy">
+          <option value="Breakup / Last chance">Breakup / Last chance</option>
+          <option value="Social proof heavy">Social proof heavy</option>
+          <option value="Permission-based">Permission-based</option>
+          <option value="Value-add resource">Value-add resource</option>
+          <option value="Referral ask">Referral ask</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Sender Name</label>
+        <input id="senderName" placeholder="e.g. Alex" />
+      </div>
+
+      <div class="field">
+        <label>Tone</label>
+        <select id="tone">
+          <option value="Confident & direct">Confident & direct</option>
+          <option value="Casual & conversational">Casual & conversational</option>
+          <option value="Authoritative & data-driven">Authoritative & data-driven</option>
+          <option value="Witty & irreverent">Witty & irreverent</option>
+          <option value="Empathetic & consultative">Empathetic & consultative</option>
+        </select>
+      </div>
+
+      <button class="generate-btn" id="generateBtn">Generate Emails</button>
+    </aside>
+
+    <!-- Main output -->
+    <main class="main" id="output">
+      <div class="placeholder">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+        </svg>
+        <span>Fill in the details and hit Generate</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // TAM pill buttons
+    const pills = document.querySelectorAll(".pill");
+    let tamSize = "1M+";
+
+    pills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        pills.forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        tamSize = pill.dataset.value;
+      });
+    });
+
+    // Generate
+    const btn = document.getElementById("generateBtn");
+    const output = document.getElementById("output");
+
+    btn.addEventListener("click", async () => {
+      const payload = {
+        offer: document.getElementById("offer").value,
+        targetJobTitles: document.getElementById("targetJobTitles").value,
+        industry: document.getElementById("industry").value,
+        tamSize,
+        primaryAngle: document.getElementById("primaryAngle").value,
+        flippedAngle: document.getElementById("flippedAngle").value,
+        caseStudy: document.getElementById("caseStudy").value,
+        email3Strategy: document.getElementById("email3Strategy").value,
+        senderName: document.getElementById("senderName").value,
+        tone: document.getElementById("tone").value,
+      };
+
+      if (!payload.offer || !payload.targetJobTitles || !payload.industry) {
+        output.innerHTML = '<div class="error-msg">Please fill in at least Offer, Target Job Titles, and Industry.</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Generating…";
+      output.innerHTML = '<div class="loading"><div class="spinner"></div><span>Crafting your cold emails…</span></div>';
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || "Request failed");
+        }
+
+        const data = await res.json();
+        renderEmails(data.emails);
+      } catch (err) {
+        output.innerHTML = `<div class="error-msg">Error: ${err.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Emails";
+      }
+    });
+
+    function renderEmails(emails) {
+      let html = "<h2>Generated Emails</h2>";
+
+      emails.forEach((email) => {
+        html += `
+          <div class="email-group">
+            <h3>Email ${email.email_number}</h3>
+            <div class="variants">
+              ${renderCard(email.variant_A, "A")}
+              ${renderCard(email.variant_B, "B")}
+            </div>
+          </div>`;
+      });
+
+      output.innerHTML = html;
+
+      output.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const card = btn.closest(".card");
+          const subject = card.querySelector(".subject").textContent;
+          const body = card.querySelector(".body").textContent;
+          const ps = card.querySelector(".ps").textContent;
+          const text = `Subject: ${subject}\n\n${body}\n\n${ps}`;
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = "Copied!";
+            setTimeout(() => (btn.textContent = "Copy"), 1500);
+          });
+        });
+      });
+    }
+
+    function renderCard(variant, label) {
+      return `
+        <div class="card">
+          <span class="variant-badge ${label.toLowerCase()}">Variant ${label}</span>
+          <div class="subject">${escHtml(variant.subject)}</div>
+          <div class="body">${escHtml(variant.body)}</div>
+          <div class="ps">${escHtml(variant.ps_line)}</div>
+          <button class="copy-btn">Copy</button>
+        </div>`;
+    }
+
+    function escHtml(str) {
+      const d = document.createElement("div");
+      d.textContent = str;
+      return d.innerHTML;
+    }
+  </script>
+</body>
+</html>
